@@ -1,0 +1,28 @@
+GERAR O APK — ESCALA PROFISSIONAL OFFLINE 1.4
+
+OPÇÃO A — ANDROID STUDIO (WINDOWS)
+1. Instale o Android Studio e, no SDK Manager, instale Android SDK Platform 35 e Build-Tools 35.
+2. Extraia o ZIP do projeto.
+3. No Android Studio, escolha Open e selecione a pasta android (não a pasta principal do ZIP).
+4. Aguarde a sincronização do Gradle. Se o programa pedir para instalar componentes, aceite.
+5. No menu Build, escolha Build Bundle(s) / APK(s) > Build APK(s).
+6. Ao terminar, use o link de localização exibido pelo Android Studio. O APK debug normalmente fica em:
+   android/app/build/outputs/apk/debug/app-debug.apk
+
+OPÇÃO B — GITHUB ACTIONS (SEM INSTALAR ANDROID STUDIO NO PC)
+1. Crie um repositório NOVO e separado para este projeto. Não use o repositório do aplicativo Firebase antigo.
+2. Envie todo o conteúdo deste ZIP para a raiz do novo repositório, mantendo as pastas android, server e .github.
+3. Abra a aba Actions e execute o workflow "Build Android APK" (Run workflow). O fluxo instala Java 17, Android SDK 35 e Gradle 8.9, valida o manifesto e a sintaxe do servidor e então compila o APK. Um envio para a branch main também inicia a compilação.
+4. Quando terminar com sucesso, abra a execução e baixe o artefato "EscalaProfissionalOffline-v1.6-debug".
+5. Extraia o artefato e instale app-debug.apk no celular Android 13 ou superior.
+
+PRIMEIRO ACESSO NO CELULAR
+- Ligue o PC e inicie o servidor pelo arquivo server/INICIAR_SERVIDOR.bat.
+- Deixe o PC e o celular conectados à mesma rede Wi-Fi privada.
+- Abra o aplicativo, toque em Configurar PC e informe o endereço exibido no painel do PC, por exemplo: http://192.168.0.100:8765.
+- O PC precisa permanecer ligado e com o servidor aberto para que os celulares acessem os dados compartilhados.
+
+OBSERVAÇÕES IMPORTANTES
+- Esta versão não utiliza Firebase, nuvem, login ou perfis de usuário.
+- Qualquer aparelho que consiga acessar o servidor na rede local pode alterar os dados. Use somente uma rede Wi-Fi confiável.
+- O projeto-fonte não é um APK compilado. O APK só estará pronto depois que uma das opções acima concluir a compilação com sucesso.

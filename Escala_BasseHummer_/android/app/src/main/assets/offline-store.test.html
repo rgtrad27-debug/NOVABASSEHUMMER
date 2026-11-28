@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Testes do armazenamento offline</title></head>
+<body>
+<h1>Testes do armazenamento offline</h1>
+<p>Abra este arquivo em um navegador moderno. Ele usa o IndexedDB real do navegador.</p>
+<pre id="results">Executando…</pre>
+<script src="offline-store.js"></script>
+<script>
+(async () => {
+  const out = document.getElementById('results');
+  const lines = [];
+  const assert = (condition, message) => {
+    if (!condition) throw new Error(message);
+    lines.push('OK — ' + message);
+    out.textContent = lines.join('\n');
+  };
+  try {
+    const dbName = 'escala-bassehummer';
+    await new Promise((resolve, reject) => {
+      const req = indexedDB.deleteDatabase(dbName);
+      req.onsuccess = resolve; req.onerror = () => reject(req.error);
+      req.onblocked = () => reject(new Error('Feche outras abas que estejam usando o banco de teste.'));
+    });
+
+    await EscalaOfflineStore.put('posts', 'local-1', { nome: 'Poste A' }, null);
+    let q = await EscalaOfflineStore.pending();
+    assert(q.length === 1 && q[0].action === 'put', 'novo cadastro gera uma operação pendente');
+
+    await EscalaOfflineStore.put('posts', 'local-1', { nome: 'Poste A alterado' }, null);
+    q = await EscalaOfflineStore.pending();
+    assert(q.length === 1 && q[0].payload.nome === 'Poste A alterado', 'edições repetidas são consolidadas');
+
+    await EscalaOfflineStore.remove('posts', 'local-1', null);
+    q = await EscalaOfflineStore.pending();
+    assert(q.length === 0, 'criar e excluir antes de sincronizar cancela a operação');
+
+    await EscalaOfflineStore.put('employees', '42', { nome: 'Funcionário original' }, 7);
+    await EscalaOfflineStore.put('employees', '42', { nome: 'Funcionário alterado' });
+    let employees = await EscalaOfflineStore.getAll('employees');
+    const cachedEmployee = employees.find(item => String(item.id) === '42');
+    q = await EscalaOfflineStore.pending();
+    let employeeChange = q.find(op => op.entity === 'employees');
+    assert(cachedEmployee._local.serverVersion === 7, 'edição sem versão explícita preserva a versão conhecida no cache');
+    assert(employeeChange.baseVersion === 7 && employeeChange.payload.nome === 'Funcionário alterado', 'fila de edição mantém a versão-base original');
+
+    await EscalaOfflineStore.remove('employees', '42');
+    q = await EscalaOfflineStore.pending();
+    const deletion = q.find(op => op.entity === 'employees');
+    employees = await EscalaOfflineStore.getAll('employees');
+    assert(!employees.some(item => String(item.id) === '42'), 'exclusão remove o registro do cache local');
+    assert(!!deletion && deletion.action === 'delete' && deletion.baseVersion === 7, 'exclusão sem versão explícita preserva a versão-base do servidor');
+
+    await EscalaOfflineStore.cacheApi('/posts', [{ id: 1, nome: 'Poste' }]);
+    const cached = await EscalaOfflineStore.readApiCache('/posts');
+    assert(!!cached && cached.value[0].nome === 'Poste', 'cache da API pode ser gravado e recuperado');
+
+    await EscalaOfflineStore.enqueueApi('/import-workbook', 'POST', { arquivo: 'teste' });
+    const entityQueue = await EscalaOfflineStore.pending();
+    const apiQueue = await EscalaOfflineStore.pendingApi();
+    assert(entityQueue.length === 1 && entityQueue[0].opId === deletion.opId, 'fila de entidades não mistura operações genéricas da API');
+    assert(apiQueue.length === 1 && apiQueue[0].url === '/import-workbook', 'operações genéricas possuem consulta de fila separada');
+
+    await EscalaOfflineStore.put('posts', 'tmp-post', { id: 'tmp-post', nome: 'Poste temporário' }, null);
+    await EscalaOfflineStore.put('employees', 'tmp-employee', { id: 'tmp-employee', nome: 'Pessoa', post_id: 'tmp-post' }, null);
+    await EscalaOfflineStore.put('schedule', 'tmp-shift', { id: 'tmp-shift', employee_id: 'tmp-employee' }, null);
+    q = await EscalaOfflineStore.pending();
+    const postCreate = q.find(op => op.entity === 'posts' && op.localId === 'tmp-post');
+    const employeeCreate = q.find(op => op.entity === 'employees' && op.localId === 'tmp-employee');
+    await EscalaOfflineStore.acknowledge(postCreate.opId, 101, 'posts', 'tmp-post');
+    employees = await EscalaOfflineStore.getAll('employees');
+    const remappedEmployee = employees.find(item => String(item.id) === 'tmp-employee');
+    assert(remappedEmployee.post_id === 101, 'confirmação do posto atualiza a referência no funcionário local');
+    q = await EscalaOfflineStore.pending();
+    const updatedEmployeeOp = q.find(op => op.entity === 'employees' && op.localId === 'tmp-employee');
+    assert(updatedEmployeeOp.payload.post_id === 101, 'confirmação do posto atualiza também a operação pendente do funcionário');
+    await EscalaOfflineStore.enqueueApi('/employees/tmp-employee/schedule', 'POST', { employee_id: 'tmp-employee', observacao: 'teste' });
+    await EscalaOfflineStore.acknowledge(updatedEmployeeOp.opId, 202, 'employees', 'tmp-employee');
+    const apiAfterRemap = await EscalaOfflineStore.pendingApi();
+    assert(apiAfterRemap.find(op => op.url === '/employees/202/schedule').body.employee_id === 202, 'confirmação do funcionário atualiza referências no corpo e na URL de operações genéricas');
+    assert(await EscalaOfflineStore.resolveId('employees', 'tmp-employee') === 202, 'mapeamento de ID permanece disponível após confirmação');
+    assert((await EscalaOfflineStore.idMappings()).some(row => row.entity === 'employees' && row.localId === 'tmp-employee' && row.serverId === 202), 'mapeamento persistido pode ser consultado');
+    const shifts = await EscalaOfflineStore.getAll('schedule');
+    assert(shifts.find(item => item.id === 'tmp-shift').employee_id === 202, 'confirmação do funcionário atualiza a referência na escala');
+
+    await EscalaOfflineStore.markConflict(deletion.opId, { reason: 'versão divergente' });
+    q = await EscalaOfflineStore.pending();
+    assert(!q.some(op => op.opId === deletion.opId), 'operação em conflito não aparece como pendente para envio');
+    const conflicts = await EscalaOfflineStore.conflicts();
+    assert(conflicts.some(op => op.opId === deletion.opId && op.conflict.reason === 'versão divergente'), 'conflitos podem ser consultados separadamente');
+
+    out.textContent = lines.join('\n') + '\n\nTODOS OS TESTES PASSARAM';
+  } catch (error) {
+    out.textContent = lines.join('\n') + '\nFALHA — ' + (error && error.stack || error);
+    throw error;
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+A fonte Android foi atualizada para a versão 2.0.3.
+O APK corrigido ainda precisa ser compilado no Android Studio ou pelo workflow GitHub Actions.
+Não instale um APK antigo: ele não contém a seleção exclusiva de Wi-Fi nem a interface offline embarcada.

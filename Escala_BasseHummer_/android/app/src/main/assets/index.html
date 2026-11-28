@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142744"><title>Escala BasseHummer</title>
+<style>
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);font-family:Arial,sans-serif;color:#172033;background:#f2f5fa}*{box-sizing:border-box}body{margin:0;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom);min-height:100vh}.top{background:#142744;color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top h1{margin:0;font-size:22px}.top small{color:#c8d7ed}.wrap{max-width:1500px;margin:auto;padding:20px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.card,.panel{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 10px #17203312}.card b{font-size:28px;display:block;color:#1262a3}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button,button{border:0;border-radius:8px;padding:10px 14px;background:#1769aa;color:#fff;cursor:pointer}.tabs button.active{background:#142744}button.secondary{background:#52657c}button.danger{background:#b83232}.panel{margin-top:12px;min-height:260px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}input,select{padding:10px;border:1px solid #cbd5e1;border-radius:7px;min-width:120px;max-width:100%}input[type=month],input[type=date]{min-width:145px}table{border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid #e5eaf1;white-space:nowrap}th{background:#f5f8fc;position:sticky;top:0;z-index:1}.tablewrap{overflow:auto;max-width:100%}.muted{color:#68778c}.msg{padding:10px;border-radius:8px;background:#eef7ff;margin:8px 0}.ok{color:#167647}.file{max-width:280px}.schedule-wrap{overflow:auto;max-width:100%;max-height:68vh;border:1px solid #dbe3ed;border-radius:8px}.schedule{border-collapse:separate;border-spacing:0;font-size:12px}.schedule th,.schedule td{padding:4px;text-align:center;min-width:34px;border-right:1px solid #e6ebf2}.schedule th:first-child,.schedule td:first-child{position:sticky;left:0;z-index:2;text-align:left;min-width:190px;width:190px;background:#f5f8fc}.schedule td button{padding:6px 2px;min-width:30px;width:100%;border-radius:4px;font-size:11px;background:#e9eef5;color:#26364a}.schedule td button.vac{background:#eadcff;color:#582c8c}.schedule td button.hol{background:#fff0c7;color:#805800}.schedule td button.work{background:#d9f3e5;color:#12643c}.schedule td button.off{background:#dcecff;color:#1b568c}.schedule td button.occ{background:#ffe0df;color:#8d2525}.post-details{padding:10px 12px;margin:0 0 12px;background:#eef5fc;border:1px solid #d7e5f4;border-radius:8px;color:#29445f;font-size:13px;line-height:1.6}.post-details strong{color:#142744}.legend{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;color:#56657a;font-size:12px}.legend span{padding:5px 8px;border-radius:5px;background:#edf1f6}.actions{display:flex;gap:5px}.statusbar{font-size:12px;color:#68778c;margin-top:12px}@media(max-width:650px){.wrap{padding:10px}.top{padding:14px}.top h1{font-size:19px}.panel{padding:11px}.schedule th:first-child,.schedule td:first-child{min-width:145px}.schedule th:first-child,.schedule td:first-child{min-width:145px;width:145px}th,td{padding:6px;font-size:11px}}
+
+/* Campos de nomes: espaço suficiente para nomes completos no servidor e no WebView Android. */
+.employee-autocomplete{display:block;position:relative;flex:1 1 360px;min-width:320px;max-width:100%;width:100%}
+.employee-name-field{display:block!important;width:100%!important;min-width:320px!important;max-width:100%!important;min-height:50px!important;box-sizing:border-box!important;padding:12px 14px!important;font-size:16px!important;line-height:1.35!important}
+label:has(.employee-autocomplete){flex:1 1 360px;min-width:320px}
+.employee-suggest-menu{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:10000;max-height:260px;overflow-y:auto;background:#fff;border:1px solid #9aa9bb;border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.2)}
+.employee-suggest-menu[hidden]{display:none}
+.employee-suggest-menu button{display:block;width:100%;min-height:46px;padding:10px 12px;text-align:left;white-space:normal;overflow-wrap:anywhere;border:0;border-bottom:1px solid #e5eaf0;border-radius:0;background:#fff;color:#142744;font-size:16px}
+.employee-suggest-menu button:last-child{border-bottom:0}
+.employee-suggest-menu button:active,.employee-suggest-menu button:hover{background:#e7f0ff}
+@media(max-width:650px){.employee-autocomplete{flex-basis:100%;min-width:240px}.employee-name-field{min-width:240px!important}label:has(.employee-autocomplete){flex-basis:100%;min-width:240px}}
+
+</style>
+
+
+<style id="schedule-mobile-scroll-fix">
+/* Grade mensal: rolagem horizontal real no navegador e no Android WebView. */
+#sched.schedule-wrap{display:block;width:100%;height:72vh;max-height:72vh;min-height:260px;max-width:100%;min-width:0;overflow-x:scroll;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:thin;max-height:72vh}
+#sched .schedule{width:max-content;min-width:100%;table-layout:auto;border-collapse:separate;border-spacing:0}
+#sched .schedule th,#sched .schedule td{position:static;left:auto;min-width:56px;width:56px;padding:6px 4px;text-align:center;white-space:nowrap}
+#sched .schedule th:first-child,#sched .schedule td:first-child{position:sticky;left:0;z-index:4;width:170px;min-width:170px;max-width:170px;text-align:left;white-space:normal;overflow-wrap:anywhere;background:#f5f8fc}
+#sched .schedule thead th{position:sticky;top:0;z-index:5;background:#f5f8fc}#sched .schedule thead th:first-child{position:sticky;left:0;top:0;z-index:7}#sched .schedule tbody td:first-child{position:sticky;left:0;z-index:4}
+#sched .schedule td button{display:block;width:100%;min-width:46px;min-height:38px;padding:7px 3px;font-size:12px;line-height:1.2;white-space:normal;overflow-wrap:anywhere;touch-action:pan-x pan-y}
+.swap-agreement-name{font-weight:700;color:#142744;font-size:inherit}
+@media(max-width:650px){#sched.schedule-wrap{height:68vh;max-height:68vh;min-height:240px}#sched .schedule th,#sched .schedule td{min-width:54px;width:54px;padding:5px 3px}#sched .schedule th:first-child,#sched .schedule td:first-child{width:142px;min-width:142px;max-width:142px}#sched .schedule td button{min-width:48px;min-height:40px;font-size:12px}}
+</style>
+</head><body>
+<header class="top"><div><div id="offlinebadge" class="msg" style="margin:0 0 8px">Preparando armazenamento local...</div><button onclick="syncOffline()" class="secondary">Sincronizar agora</button><button onclick="reviewOfflineConflicts()" class="secondary">Revisar conflitos</button><h1>ESCALA BASSEHUMMER</h1><small>Servidor local • Banco de dados central neste computador</small><div id="laninfo" style="font-size:12px;color:#d8e6f7;margin-top:5px">Endereço para conectar celulares: verificando...</div></div><div class="actions"><button onclick="backup()">Baixar backup</button><button class="secondary" onclick="checkServer()">Status do servidor</button></div></header>
+<main class="wrap"><section class="cards" id="cards"></section><nav class="tabs"><button class="active" onclick="show('posts',this)">Postos</button><button onclick="show('employees',this)">Funcionários</button><button onclick="show('schedule',this)">Escalas mensais</button><button onclick="show('vacations',this)">Férias</button><button onclick="show('occurrences',this)">Atestado / Afastamentos / Reciclagem / Outros</button><button onclick="show('swaps',this)">Troca de folga</button><button onclick="show('holidays',this)">Feriados</button><button onclick="show('import',this)">Importar planilha</button></nav><section id="content" class="panel"></section><p class="statusbar" id="status">Conectado ao banco local.</p></main>
+<script>
+const $=s=>document.querySelector(s);let tab='posts',posts=[],employees=[],scheduleMonth='',selectedPostId='',postSearchTerm='';
+const DB_NAME='bassehummer_offline_v1';
+const DB_VERSION=2;
+function openOfflineDB(){return new Promise((resolve,reject)=>{let q=indexedDB.open(DB_NAME,DB_VERSION);q.onupgradeneeded=()=>{let d=q.result;if(!d.objectStoreNames.contains('cache'))d.createObjectStore('cache');if(!d.objectStoreNames.contains('queue'))d.createObjectStore('queue',{keyPath:'qid',autoIncrement:true});if(!d.objectStoreNames.contains('idmap'))d.createObjectStore('idmap');};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}
+async function dbGet(store,key){let d=await openOfflineDB();return new Promise((resolve,reject)=>{let t=d.transaction(store),r=t.objectStore(store).get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function dbPut(store,key,val){let d=await openOfflineDB();return new Promise((resolve,reject)=>{let t=d.transaction(store,'readwrite'),s=t.objectStore(store);store==='queue'?s.add(val===undefined?key:val):s.put(val,key);t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}
+async function dbAll(store){let d=await openOfflineDB();return new Promise((resolve,reject)=>{let r=d.transaction(store).objectStore(store).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function dbEntries(store){let d=await openOfflineDB();return new Promise((resolve,reject)=>{let t=d.transaction(store),s=t.objectStore(store),keys=s.getAllKeys(),vals=s.getAll();t.oncomplete=()=>resolve(keys.result.map((k,i)=>[k,vals.result[i]]));t.onerror=()=>reject(t.error)})}
+async function dbDelete(store,key){let d=await openOfflineDB();return new Promise((resolve,reject)=>{let t=d.transaction(store,'readwrite');t.objectStore(store).delete(key);t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}
+function serverBase(){try{let b=location.protocol==='file:'?(NativeBridge.serverUrl()||''):((location.protocol==='http:'||location.protocol==='https:')?location.origin:'');return b.endsWith('/')?b.slice(0,-1):b}catch(e){return ''}}
+function cacheKey(url){return url}
+async function offlineScheduleFallback(url){const m=url.match(/^\/schedule\/grid\?mes=([^&]+)(?:&post_id=(\d+))?$/);if(!m||!m[2])return undefined;const baseKey='/schedule/grid?mes='+m[1],grid=await dbGet('cache',baseKey);if(!grid||!Array.isArray(grid.rows))return undefined;const postId=String(m[2]);return {...grid,rows:grid.rows.filter(row=>String(row.post_id??'')===postId)}}
+async function api(url,opt={}){
+ const method=(opt.method||'GET').toUpperCase(),key=cacheKey(url),base=serverBase();
+ if(method==='GET'){
+  const cachedOffline=await dbGet('cache',key);
+  if(!navigator.onLine&&cachedOffline===undefined){const fallback=await offlineScheduleFallback(url);if(fallback!==undefined){offlineStatus();return fallback}}
+  if(!navigator.onLine&&cachedOffline!==undefined){offlineStatus();return cachedOffline}
+  try{
+   let r=await fetch(base+'/api'+url,opt);
+   if(!r.ok){let error=Error(r.statusText||('HTTP '+r.status));error.httpStatus=r.status;throw error}
+   let data=r.headers.get('content-type')?.includes('json')?await r.json():r;
+   if(typeof data!=='object'||data===null)return data;
+   // Protege a cópia local contra respostas vazias inesperadas do servidor/rede.
+   // Uma resposta vazia não apaga uma escala/cadastro local já preenchido.
+   const hasLocalData=Array.isArray(cachedOffline)?cachedOffline.length>0:
+     !!(cachedOffline&&Array.isArray(cachedOffline.rows)&&cachedOffline.rows.length>0);
+   const isEmpty=Array.isArray(data)?data.length===0:
+     !!(data&&Array.isArray(data.rows)&&data.rows.length===0);
+   if(hasLocalData&&isEmpty){offlineStatus();return cachedOffline}
+   await dbPut('cache',key,data);return data;
+  }catch(err){
+   // HTTP de indisponibilidade/rota incorreta também deve recorrer ao cache;
+   // somente erros explícitos de autenticação/permissão continuam visíveis.
+   if(err.httpStatus===401||err.httpStatus===403)throw err;
+   if(cachedOffline!==undefined){offlineStatus();return cachedOffline}
+   const fallback=await offlineScheduleFallback(url);if(fallback!==undefined){offlineStatus();return fallback}
+   let cached=await dbGet('cache',key);if(cached!==undefined){offlineStatus();return cached}
+   throw Error('Sem conexão com o computador e sem cópia local deste conteúdo. Os dados móveis não substituem o servidor da escala.');
+  }
+ }
+ let payload=opt.body;try{if(typeof payload==='string')payload=JSON.parse(payload)}catch(e){}
+ try{let r=await fetch(base+'/api'+url,opt);if(!r.ok){let j=await r.json().catch(()=>({detail:r.statusText}));let error=Error(j.detail||r.statusText||('HTTP '+r.status));error.httpStatus=r.status;throw error}let out=r.headers.get('content-type')?.includes('json')?await r.json():r;return out}
+ catch(err){
+  if(err.httpStatus)throw err;
+  if(method==='DELETE'&&(payload===undefined||payload===null))payload={};
+  if(typeof payload!=='object'||payload===null)throw Error('Esta operação exige conexão com o computador.');
+  let tempId=null,baseRecord=null;
+  let collection=url.split('?')[0];
+  let pathMatch=collection.match(/^\/(posts|employees|vacations|holidays|occurrences|shift-swaps)(?:\/(-?\d+))?$/);
+  let listKey=pathMatch?'/'+pathMatch[1]:collection;
+  let list=await dbGet('cache',listKey);let baseSnapshot=null;
+if(method!=='POST'&&pathMatch&&pathMatch[2]&&Array.isArray(list)){const found=list.find(x=>String(x.id)===String(pathMatch[2]));if(found)baseSnapshot=JSON.parse(JSON.stringify(found));}
+const schedMatch=url.match(/^\/schedule\/(\-?\d+)\/(\d{4}-\d{2}-\d{2})$/);
+if(schedMatch){for(const [cacheKey,grid] of await dbEntries('cache')){if(!String(cacheKey).startsWith('/schedule/grid?')||!grid||!Array.isArray(grid.rows))continue;const di=grid.dias?.indexOf(schedMatch[2]),row=grid.rows.find(x=>Number(x.id)===Number(schedMatch[1]));if(di>=0&&row){const cell=row.cells?.[di]||{};baseSnapshot={__kind:'schedule',employee_id:Number(schedMatch[1]),data:schedMatch[2],status:cell.status||'',observacao:cell.observacao||''};break;}}}
+if(url==='/schedule'&&method==='POST'){for(const [cacheKey,grid] of await dbEntries('cache')){if(!String(cacheKey).startsWith('/schedule/grid?')||!grid||!Array.isArray(grid.rows))continue;const di=grid.dias?.indexOf(payload.data),row=grid.rows.find(x=>Number(x.id)===Number(payload.employee_id));if(di>=0&&row){const cell=row.cells?.[di]||{};baseSnapshot={__kind:'schedule',employee_id:Number(payload.employee_id),data:payload.data,status:cell.status||'',observacao:cell.observacao||''};break;}}}
+
+  if(pathMatch&&method!=='POST'&&!Array.isArray(list))throw Error('Não há cópia local deste cadastro. Conecte ao computador antes de alterar ou excluir.');
+  if(Array.isArray(list)){
+   let idMatch=pathMatch;
+   if(method==='POST'){let tmp={...payload,id:-Date.now(),_offline:true};tempId=tmp.id;list.push(tmp)}
+   else if(idMatch&&idMatch[2]){let id=Number(idMatch[2]);let original=list.find(x=>Number(x.id)===id);if(!original)throw Error('Registro não encontrado na cópia local; conecte ao computador antes de alterar.');baseRecord={...original};if(method==='PUT')list=list.map(x=>x.id===id?{...x,...payload,_offline:true}:x);if(method==='DELETE')list=list.filter(x=>x.id!==id)}
+   await dbPut('cache',listKey,list);
+  }
+  let scheduleBase=await captureOfflineSchedule(url,method,payload);await applyOfflineSchedule(url,method,payload);
+  await dbPut('queue',{url,method,body:payload,tempId,baseRecord,scheduleBase,baseSnapshot,created:new Date().toISOString(),state:'pending'});
+  offlineStatus();msg('Alteração salva neste celular e aguardando sincronização com o computador.');return {...payload,id:tempId,offline:true};
+ }
+}
+async function offlineStatus(){let q=await dbAll('queue');let n=q.length,conflicts=q.filter(x=>x.state==='conflict').length,last=await dbGet('cache','__last_sync__');let el=$('#offlinebadge');if(el){let net=navigator.onLine?'Rede disponível':'Sem rede';let stamp=last?' • Última sincronização: '+new Date(last).toLocaleString('pt-BR'):' • Ainda não sincronizado';el.textContent=`${net} • ${n} pendente(s)${conflicts?' • '+conflicts+' conflito(s)':''}${stamp}`;el.style.background=n||conflicts?'#fff1d6':'#e8f7ef';}}
+async function captureOfflineSchedule(url,method,payload){let employeeId=null,day=null;if(url==='/schedule'&&method==='POST'){employeeId=Number(payload.employee_id);day=payload.data}else{let m=url.match(/^\/schedule\/(-?\d+)\/(\d{4}-\d{2}-\d{2})$/);if(m&&method==='DELETE'){employeeId=Number(m[1]);day=m[2]}}if(!employeeId||!day)return null;for(let [key,grid] of await dbEntries('cache')){if(!String(key).startsWith('/schedule/grid?')||!grid||!Array.isArray(grid.rows))continue;let di=grid.dias?.indexOf(day),row=grid.rows.find(x=>Number(x.id)===employeeId);if(di===undefined||di<0||!row||!row.cells?.[di])continue;return {employeeId,day,cell:{status:row.cells[di].status||'',observacao:row.cells[di].observacao||''}}}return {employeeId,day,cell:null}}
+async function applyOfflineSchedule(url,method,payload){let employeeId=null,day=null,status='';if(url==='/schedule'&&method==='POST'){employeeId=Number(payload.employee_id);day=payload.data;status=payload.status||''}else{let m=url.match(/^\/schedule\/(-?\d+)\/(\d{4}-\d{2}-\d{2})$/);if(m&&method==='DELETE'){employeeId=Number(m[1]);day=m[2]}}if(!employeeId||!day)return;for(let [key,grid] of await dbEntries('cache')){if(!String(key).startsWith('/schedule/grid?')||!grid||!Array.isArray(grid.rows))continue;let di=grid.dias?.indexOf(day);if(di<0)continue;let row=grid.rows.find(x=>Number(x.id)===employeeId);if(!row||!row.cells?.[di])continue;row.cells[di]=method==='DELETE'?{status:'',observacao:'',origem:'vazio'}:{status,observacao:payload.observacao||'Alterado pelo painel (offline)',origem:'manual'};await dbPut('cache',key,grid)}}
+async function reviewOfflineConflicts(){let items=(await dbAll('queue')).filter(x=>x.state==='conflict');if(!items.length){alert('Não há conflitos pendentes.');return}if(!navigator.onLine){alert('Conecte o celular ao computador para revisar e descartar conflitos com segurança.');return}let base=serverBase();for(let item of items){let description='Conflito: '+item.url+'\n'+(item.conflict||'O registro mudou no computador.');if(!confirm(description+'\n\nOK: descartar a alteração local e manter a versão do computador.\nCancelar: manter esta alteração pendente.'))continue;try{if(item.scheduleBase){let month=item.scheduleBase.day.slice(0,7);await api('/schedule/grid?mes='+encodeURIComponent(month))}else{let m=item.url.match(/^\/(posts|employees|vacations|holidays|occurrences|shift-swaps)(?:\/|$)/);if(m)await api('/'+m[1])}await dbDelete('queue',item.qid)}catch(e){alert('Não foi possível atualizar os dados do computador. A alteração local foi mantida. '+e.message);break}}await offlineStatus();await render()}
+async function verifyOfflineConflict(item,base,idMap){if(item.scheduleBase){let sb=item.scheduleBase,employeeId=Number(idMap[String(sb.employeeId)]||sb.employeeId),r=await fetch(base+'/api/schedule/grid?mes='+encodeURIComponent(sb.day.slice(0,7)));if(!r.ok)throw Error('Não foi possível conferir a escala no servidor.');let grid=await r.json(),row=grid.rows.find(x=>Number(x.id)===employeeId),di=grid.dias.indexOf(sb.day),cell=row&&di>=0?row.cells[di]:null,current={status:cell?.status||'',observacao:cell?.observacao||''},before=sb.cell||{status:'',observacao:''};if(current.status!==before.status||current.observacao!==before.observacao)return 'conflict';}if(!item.baseRecord||!['PUT','DELETE'].includes(item.method))return 'ok';let m=item.url.match(/^\/(posts|employees|vacations|holidays|occurrences|shift-swaps)\/(-?\d+)$/);if(!m)return 'ok';let collection=m[1],id=Number(idMap[m[2]]||m[2]);let r=await fetch(base+'/api/'+collection);if(!r.ok)throw Error('Não foi possível conferir alterações no servidor.');let rows=await r.json(),current=rows.find(x=>Number(x.id)===id);if(!current)return item.method==='DELETE'?'already-deleted':'conflict';let excluded={posts:['total_funcionarios','_offline'],employees:['posto','setor','_offline'],vacations:['nome','re','posto','_offline'],occurrences:['nome','re','posto','_offline'],'shift-swaps':['nome','re','posto','_offline'],holidays:['_offline']}[collection]||['_offline'];let baseline={...item.baseRecord};if(baseline.id!==undefined)baseline.id=Number(idMap[String(baseline.id)]||baseline.id);for(let k of ['post_id','employee_id'])if(baseline[k]&&idMap[String(baseline[k])])baseline[k]=Number(idMap[String(baseline[k])]);let compare=item.method==='PUT'?{...(item.body||{})}:baseline;for(let k of ['post_id','employee_id'])if(compare[k]&&idMap[String(compare[k])])compare[k]=Number(idMap[String(compare[k])]);let keys=item.method==='PUT'?Object.keys(compare):Object.keys(baseline).filter(k=>!excluded.includes(k));if(!keys.every(k=>JSON.stringify(current[k]??null)===JSON.stringify((item.method==='PUT'?compare:baseline)[k]??null)))return 'conflict';return 'ok'}
+async function syncOffline(){let q=(await dbAll('queue')).filter(x=>x.state!=='conflict').sort((a,b)=>a.qid-b.qid),base=serverBase(),idMap=await dbGet('idmap','map')||{};if(!base){msg('Configure o endereço do computador para sincronizar.');return}try{let health=await fetch(base+'/api/health');if(!health.ok)throw Error('servidor indisponível')}catch(e){msg('Computador indisponível. Os dados locais foram preservados.');await offlineStatus();return}for(let item of q){try{let check=await verifyOfflineConflict(item,base,idMap);if(check==='already-deleted'){await dbDelete('queue',item.qid);continue}if(check==='conflict'){item.state='conflict';item.conflict='O registro foi alterado no computador desde a última sincronização. Revise os dados antes de reenviar.';await dbPut('queue',item);continue}let url=item.url.replace(/\/(-\d+)(?=\/|\?|$)/g,(m,n)=>'/'+(idMap[n]||n));let body={...(item.body||{})};for(let k of ['post_id','employee_id'])if(body[k]&&idMap[String(body[k])])body[k]=idMap[String(body[k])];let r=await fetch(base+'/api'+url,{method:item.method,headers:{'Content-Type':'application/json'},body:item.method==='DELETE'?undefined:JSON.stringify(body)});if(!r.ok){let detail=await r.json().catch(()=>({detail:r.statusText}));let error=Error(detail.detail||('Falha HTTP '+r.status));error.httpStatus=r.status;throw error}let result=await r.json().catch(()=>({}));if(item.tempId&&result.id){idMap[String(item.tempId)]=result.id;await dbPut('idmap','map',idMap)}await dbDelete('queue',item.qid)}catch(e){if(e.httpStatus===409||e.httpStatus===412){item.state='conflict';item.conflict=e.message;await dbPut('queue',item);continue}msg('Sincronização interrompida: '+e.message+'. As operações não enviadas continuam salvas.');await offlineStatus();return}}await dbPut('cache','__last_sync__',Date.now());await offlineStatus();msg('Sincronização concluída. Atualizando dados...');await render()}
+window.addEventListener('online',()=>{setTimeout(()=>syncOffline().catch(()=>{}),1200);});
+window.addEventListener('pageshow',()=>{if(navigator.onLine)setTimeout(()=>syncOffline().catch(()=>{}),800);});
+function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function msg(t){$('#status').textContent=t}
+function show(t,b){tab=t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');render()}
+function table(headers,rows){return `<div class="tablewrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${headers.length}">Nenhum registro.</td></tr>`}</tbody></table></div>`}
+async function load(){let d=await api('/dashboard').catch(()=>({postos:0,funcionarios:0,feriados:0,ferias:0}));$('#cards').innerHTML=[['Postos',d.postos],['Funcionários',d.funcionarios],['Feriados',d.feriados],['Férias ativas',d.ferias]].map(x=>`<div class="card"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');posts=await api('/posts').catch(()=>[]);employees=await api('/employees').catch(()=>[]);let now=new Date(),mes=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;await Promise.allSettled(['/holidays','/vacations','/occurrences','/shift-swaps','/schedule/grid?mes='+mes].map(u=>api(u)));}
+function bindEmployeeAutocomplete(id){
+ const input=id==='sacordo'?$('#sacordo'):$('#'+id+'_text'),select=id==='sacordo'?null:$('#'+id);
+ if(!input||input.dataset.employeeAutocomplete==='1')return;
+ input.dataset.employeeAutocomplete='1';
+ if(select)select.value='';
+ const datalist=$('#'+id+'_names');if(datalist)datalist.remove();
+ const wrapper=document.createElement('span');wrapper.className='employee-autocomplete';
+ input.parentNode.insertBefore(wrapper,input);wrapper.appendChild(input);
+ input.classList.add('employee-name-field');input.removeAttribute('list');
+ input.setAttribute('aria-autocomplete','list');
+ const menu=document.createElement('div');menu.className='employee-suggest-menu';menu.hidden=true;menu.setAttribute('role','listbox');wrapper.appendChild(menu);
+ const normalize=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
+ const close=()=>{menu.hidden=true;menu.innerHTML='';};
+ const choose=e=>{
+   input.value=id==='sacordo'?e.nome:(e.nome+' — '+(e.posto||''));
+   if(select)select.value=String(e.id);
+   close();
+   if(select)select.dispatchEvent(new Event('change',{bubbles:true}));
+ };
+ const showMatches=()=>{
+   const q=normalize(input.value);menu.innerHTML='';
+   if(select)select.value='';
+   if(!q){close();return;}
+   const matches=(employees||[]).filter(e=>normalize(e.nome).includes(q)||normalize(e.posto).includes(q)).slice(0,20);
+   for(const e of matches){
+     const option=document.createElement('button');option.type='button';option.setAttribute('role','option');
+     option.textContent=e.nome+(e.posto?' — '+e.posto:'');
+     option.addEventListener('pointerdown',ev=>ev.preventDefault());
+     option.addEventListener('mousedown',ev=>ev.preventDefault());
+     option.addEventListener('click',()=>choose(e));
+     menu.appendChild(option);
+   }
+   menu.hidden=matches.length===0;
+ };
+ input.addEventListener('input',showMatches);
+ input.addEventListener('focus',()=>{if(input.value.trim())showMatches()});
+ input.addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
+ document.addEventListener('click',ev=>{if(!wrapper.contains(ev.target))close()});
+}
+async function render(){try{await load();let c=$('#content');
+if(tab==='posts'){c.innerHTML=`<h2>Postos</h2><div class="row"><select id="setor"><option>BASSE</option><option>HUMMER</option></select><input id="pnome" placeholder="Nome do posto" style="flex:1"><input id="pdesc" placeholder="Endereço / informações" style="flex:1"><input id="ptelefone" placeholder="Telefone do posto"><button onclick="addPost()">Adicionar posto</button></div><div class="row"><input id="postSearch" placeholder="Buscar um posto pelo nome ou setor..." value="${esc(postSearchTerm)}" oninput="filterPostList()" style="flex:1"></div><div id="postsTable">${table(['Setor','Posto','Funcionários','Ações'],posts.map(p=>`<tr data-search="${esc((p.setor+' '+p.nome).toLowerCase())}"><td>${esc(p.setor)}</td><td>${esc(p.nome)}</td><td>${p.total_funcionarios}</td><td><div class="actions"><button class="secondary" onclick="editPost(${p.id})">Editar</button><button class="danger" onclick="delPost(${p.id})">Excluir</button></div></td></tr>`).join(''))}</div>`;filterPostList()}
+if(tab==='employees'){c.innerHTML=`<h2>Funcionários</h2><div class="row"><input id="ere" placeholder="RE"><input id="enome" placeholder="Nome" style="flex:1"><input id="econt" placeholder="Contato"><input id="ehor" placeholder="Horário"><input id="escala" placeholder="Escala"><select id="epost">${posts.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select><button onclick="addEmployee()">Adicionar</button></div>${table(['RE','Funcionário','Posto','Horário','Escala','Ação'],employees.map(e=>`<tr><td>${esc(e.re)}</td><td>${esc(e.nome)}</td><td>${esc(e.posto||'')}</td><td>${esc(e.horario)}</td><td>${esc(e.escala)}</td><td><div class="actions"><button class="secondary" onclick="editEmployee(${e.id})">Editar</button><button class="danger" onclick="delEmployee(${e.id})">Inativar</button></div></td></tr>`).join(''))}`}
+if(tab==='schedule'){let now=new Date(),m=scheduleMonth||`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;c.innerHTML=`<h2>Escala mensal</h2><div class="row"><label>Mês: <input id="mes" type="month" value="${m}" onchange="scheduleMonth=this.value"></label><select id="filterPost" onchange="selectedPostId=this.value;showPostDetails();getSchedule()"><option value="">Todos os postos</option>${posts.map(p=>`<option value="${p.id}" ${String(p.id)===String(selectedPostId)?'selected':''}>${esc(p.setor)} — ${esc(p.nome)}</option>`).join('')}</select><button onclick="getSchedule()">Atualizar</button></div><div id="postDetails" class="post-details">Selecione um posto para ver endereço e telefone.</div><div class="legend"><span>Trabalho / turno</span><span>Códigos da planilha preservados (F, Fdo, D, N, 8h...)</span><span>Férias</span><span>Feriado</span><span>Toque em uma célula para alterar</span></div><div id="sched" class="schedule-wrap">Carregando escala...</div><p class="muted">As marcações importadas da planilha são mantidas exatamente como estavam (por exemplo: F, Fdo, D, N, 8h). Uma alteração manual pode ser registrada para qualquer dia.</p>`;await getSchedule()}
+if(tab==='vacations'){let v=await api('/vacations');c.innerHTML=`<h2>Férias</h2><div class="row"><input id="vemp_text" list="vemp_names" placeholder="Digite o nome do funcionário" autocomplete="off"><datalist id="vemp_names">${employees.map(e=>'<option value="'+esc(e.nome)+' — '+esc(e.posto||'')+'"></option>').join('')}</datalist><select id="vemp" hidden><option value="">Selecione o funcionário</option>${employees.map(e=>`<option value="${e.id}">${esc(e.nome)} — ${esc(e.posto||'')}</option>`).join('')}</select><label>Início <input id="vin" type="date"></label><label>Fim <input id="vfim" type="date"></label><select id="vstatus"><option>Programada</option><option>Aprovada</option><option>Em andamento</option></select><input id="vobs" placeholder="Observações"><button onclick="addVacation()">Registrar férias</button></div>${table(['Funcionário','Posto','Início','Fim','Situação','Observação','Ação'],v.map(x=>`<tr><td>${esc(x.nome)}</td><td>${esc(x.posto||'')}</td><td>${x.inicio}</td><td>${x.fim}</td><td>${esc(x.status)}</td><td>${esc(x.observacao)}</td><td><div class="actions"><button class="secondary" onclick="editVacation(${x.id})">Editar</button><button class="danger" onclick="cancelVacation(${x.id})">Cancelar</button></div></td></tr>`).join(''))}`}
+if(tab==='occurrences'){let o=await api('/occurrences');c.innerHTML=`<h2>Atestados, afastamentos e reciclagem</h2><div class="row"><input id="oemp_text" list="oemp_names" placeholder="Digite o nome do funcionário" autocomplete="off"><datalist id="oemp_names">${employees.map(e=>'<option value="'+esc(e.nome)+' — '+esc(e.posto||'')+'"></option>').join('')}</datalist><select id="oemp" hidden><option value="">Selecione o funcionário</option>${employees.map(e=>`<option value="${e.id}">${esc(e.nome)} — ${esc(e.posto||'')}</option>`).join('')}</select><select id="otipo" onchange="occurrenceTypeChanged()"><option>Atestado</option><option>Afastamento</option><option>Reciclagem</option><option>Outros</option></select><label>Início <input id="oin" type="date" onchange="calcReciclagem()"></label><label>Fim <input id="ofim" type="date"></label><input id="oobs" placeholder="Observações / motivo" style="flex:1"><button onclick="addOccurrence()">Registrar</button></div><p class="muted">Reciclagem: ao informar a data inicial, o sistema calcula automaticamente 5 dias corridos, incluindo o primeiro dia.</p>${table(['Tipo','Funcionário','Posto','Início','Fim','Observações','Ação'],o.map(x=>`<tr><td>${esc(x.tipo)}</td><td>${esc(x.nome)}</td><td>${esc(x.posto||'')}</td><td>${x.inicio}</td><td>${x.fim}</td><td>${esc(x.observacao)}</td><td><div class="actions"><button class="secondary" onclick="editOccurrence(${x.id})">Editar</button><button class="danger" onclick="deleteOccurrence(${x.id})">Excluir</button></div></td></tr>`).join(''))}`;occurrenceTypeChanged()}
+if(tab==='swaps'){let swaps=await api('/shift-swaps');c.innerHTML=`<h2>Troca de folga</h2><p class="muted">Registre a solicitação e, separadamente, as datas definidas no campo De Acordo.</p><div class="row"><label>Nome do solicitante <input id="semp_text" list="semp_names" placeholder="Digite o nome do solicitante" autocomplete="off"><datalist id="semp_names">${employees.map(e=>'<option value="'+esc(e.nome)+' — '+esc(e.posto||'')+'"></option>').join('')}</datalist><select id="semp" hidden><option value="">Selecione o solicitante</option>${employees.map(e=>`<option value="${e.id}">${esc(e.nome)} — ${esc(e.posto||'')}</option>`).join('')}</select></label><label>Solicitante — dia que folgará <input id="ssf" type="date"></label><label>Solicitante — dia que trabalhará <input id="sst" type="date"></label></div><div class="row"><label>Nome de acordo <input id="sacordo" list="sacordo_names" placeholder="Digite o nome de quem está de acordo" autocomplete="off"><datalist id="sacordo_names">${employees.map(e=>'<option value="'+esc(e.nome)+'" label="'+esc(e.posto||'')+'"></option>').join('')}</datalist></label><label>De Acordo — dia que folgará <input id="saf" type="date"></label><label>De Acordo — dia que trabalhará <input id="sat" type="date"></label><input id="sobs" placeholder="Observações" style="flex:1"><button onclick="addSwap()">Registrar troca</button></div>${table(['Solicitante','Solicitante: folga','Solicitante: trabalha','Pessoa de acordo','De Acordo: folga','De Acordo: trabalha','Observações','Ação'],swaps.map(x=>`<tr><td>${esc(x.nome)}</td><td>${x.solicitante_folga}</td><td>${x.solicitante_trabalho}</td><td><strong class="swap-agreement-name">${esc(x.nome_acordo||'—')}</strong></td><td>${x.acordo_folga}</td><td>${x.acordo_trabalho}</td><td>${esc(x.observacao||'')}</td><td><div class="actions"><button class="secondary" onclick="editSwap(${x.id})">Editar</button><button class="danger" onclick="deleteSwap(${x.id})">Excluir</button></div></td></tr>`).join(''))}`}
+if(tab==='holidays'){let h=await api('/holidays');c.innerHTML=`<h2>Feriados</h2><div class="row"><input id="hnome" placeholder="Nome do feriado"><input id="hdata" type="date"><button onclick="addHoliday()">Adicionar</button></div>${table(['Feriado','Data','Ação'],h.map(x=>`<tr><td>${esc(x.nome)}</td><td>${x.data||'—'}</td><td><button class="danger" onclick="delHoliday(${x.id})">Excluir</button></td></tr>`).join(''))}`}
+if(tab==='import'){c.innerHTML=`<h2>Importar planilha original</h2><p>Selecione uma planilha .xls, .xlsx ou .xlsm. O sistema lê o período pelas datas no título das abas BASSE e HUMMER e preserva as marcações preenchidas, inclusive F de folga. Os feriados nacionais e as datas móveis de Carnaval, Sexta-feira Santa, Páscoa e Corpus Christi são calculados automaticamente e gravados no banco.</p><div class="row"><input class="file" type="file" id="workbook" accept=".xls,.xlsm,.xlsx"><button onclick="importFile()">Importar agora</button></div><div id="importmsg"></div><p class="muted">O processamento ocorre neste computador. Importar novamente atualiza os registros identificados por RE e posto, evitando duplicar cadastros.</p>`}
+if(tab==='vacations')bindEmployeeAutocomplete('vemp');if(tab==='occurrences')bindEmployeeAutocomplete('oemp');if(tab==='swaps'){bindEmployeeAutocomplete('semp');bindEmployeeAutocomplete('sacordo')};}catch(e){msg('Erro: '+e.message)}}
+async function addPost(){if(!$('#pnome').value.trim())return alert('Informe o nome do posto.');await api('/posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({setor:$('#setor').value,nome:$('#pnome').value,descricao:$('#pdesc').value,telefone:$('#ptelefone').value})});render()}
+async function editPost(id){let p=posts.find(x=>x.id===id);let nome=prompt('Nome do posto:',p.nome);if(nome===null)return;let setor=prompt('Setor (BASSE ou HUMMER):',p.setor);if(setor===null)return;let descricao=prompt('Endereço / informações complementares:',p.descricao||'');if(descricao===null)return;let telefone=prompt('Telefone do posto:',p.telefone||'');if(telefone===null)return;await api('/posts/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,setor,descricao,telefone,ativo:true})});render()}
+async function delPost(id){if(confirm('Excluir este posto? Os funcionários vinculados ficarão sem posto.')){await api('/posts/'+id,{method:'DELETE'});render()}}
+async function addEmployee(){if(!$('#enome').value.trim())return alert('Informe o nome do funcionário.');await api('/employees',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({re:$('#ere').value,nome:$('#enome').value,contato:$('#econt').value,horario:$('#ehor').value,escala:$('#escala').value,post_id:Number($('#epost').value)||null})});render()}
+async function editEmployee(id){let e=employees.find(x=>x.id===id);let nome=prompt('Nome:',e.nome);if(nome===null)return;let re=prompt('RE:',e.re||'');if(re===null)return;let contato=prompt('Contato:',e.contato||'');if(contato===null)return;let horario=prompt('Horário:',e.horario||'');if(horario===null)return;let escala=prompt('Escala:',e.escala||'');if(escala===null)return;let p=prompt('ID do posto (consulte a lista de postos):',e.post_id||'');if(p===null)return;await api('/employees/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,re,contato,horario,escala,post_id:Number(p)||null,ativo:true})});render()}
+async function delEmployee(id){if(confirm('Inativar este funcionário? O histórico será preservado.')){await api('/employees/'+id,{method:'DELETE'});render()}}
+function filterPostList(){let el=$('#postSearch');if(!el)return;postSearchTerm=el.value||'';let q=postSearchTerm.trim().toLocaleLowerCase('pt-BR');document.querySelectorAll('#postsTable tbody tr[data-search]').forEach(row=>row.hidden=!!q&&!row.dataset.search.includes(q))}
+function showPostDetails(){let el=$('#postDetails');if(!el)return;let raw=$('#filterPost')?.value||'',id=Number(raw),p=posts.find(x=>x.id===id);el.innerHTML=p?`<strong>Posto selecionado: ${esc(p.setor)} — ${esc(p.nome)}</strong><br><strong>Endereço / informações:</strong> ${esc(p.descricao||'Não informado')}<br><strong>Telefone:</strong> ${esc(p.telefone||'Não informado')}`:'<strong>Todos os postos</strong><br>Selecione um posto para visualizar aqui o endereço, telefone e demais informações cadastradas.'}
+async function getSchedule(){let m=$('#mes').value,post=$('#filterPost').value;selectedPostId=post;scheduleMonth=m;let url='/schedule/grid?mes='+encodeURIComponent(m)+(post?'&post_id='+post:'');let g=await api(url);showPostDetails();let head=`<thead><tr><th>Funcionário</th>${g.dias.map((d,i)=>`<th title="${d}">${Number(d.slice(-2))}<br><small>${['D','S','T','Q','Q','S','S'][new Date(d+'T12:00:00').getDay()]}</small></th>`).join('')}</tr></thead>`;let body=g.rows.map(e=>`<tr><td>${esc(e.nome)}<br><small>${esc(e.re||'')}</small></td>${e.cells.map((x,i)=>{let cl=x.origem==='ferias'?'vac':x.origem==='feriado'?'hol':x.origem==='ocorrencia'?'occ':(['F','Folga'].includes(x.status)?'off':x.status?'work':'');let label=x.status||'·';return `<td><button class="${cl}" title="${esc(x.observacao||x.status||'Sem marcação')} — toque para editar" onclick="editCell(${e.id},'${g.dias[i]}',this.dataset.status)" data-status="${esc(x.status)}">${esc(label)}</button></td>`}).join('')}</tr>`).join('');let box=$('#sched'),left=box.scrollLeft,top=box.scrollTop;box.innerHTML=`<table class="schedule">${head}<tbody>${body||`<tr><td colspan="${g.dias.length+1}">Nenhum funcionário ativo encontrado.</td></tr>`}</tbody></table>`;box.scrollLeft=left;box.scrollTop=top;msg(`Escala ${m} atualizada • ${g.rows.length} funcionários`)}
+async function editCell(employeeId,day,current){let options='Trabalho, Folga, F, Fdo, D, N, 8h, 9h, 10h, Férias, Feriado, Falta, Atestado, Abono';let value=prompt(`Situação para ${day}:\nDigite uma opção (${options}) ou deixe vazio para limpar.`,current||'');if(value===null)return;if(!value.trim())await api(`/schedule/${employeeId}/${day}`,{method:'DELETE'});else await api('/schedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({employee_id:employeeId,data:day,status:value.trim(),observacao:'Alterado pelo painel'})});await getSchedule()}
+async function addVacation(){await api('/vacations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({employee_id:Number($('#vemp').value),inicio:$('#vin').value,fim:$('#vfim').value,status:$('#vstatus').value,observacao:$('#vobs').value})});render()}
+async function editVacation(id){let v=(await api('/vacations')).find(x=>x.id===id);if(!v)return;let employee_id=prompt('ID do funcionário (atual '+v.employee_id+'):',v.employee_id);if(employee_id===null)return;let inicio=prompt('Data inicial (AAAA-MM-DD):',v.inicio);if(inicio===null)return;let fim=prompt('Data final (AAAA-MM-DD):',v.fim);if(fim===null)return;let status=prompt('Situação:',v.status);if(status===null)return;let observacao=prompt('Observações:',v.observacao||'');if(observacao===null)return;await api('/vacations/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({employee_id:Number(employee_id),inicio,fim,status,observacao})});render()}
+async function cancelVacation(id){if(confirm('Cancelar este período de férias?')){await api('/vacations/'+id,{method:'DELETE'});render()}}
+function occurrenceTypeChanged(){let rec=$('#otipo')?.value==='Reciclagem';if($('#ofim')){$('#ofim').disabled=rec;if(rec)calcReciclagem()}}function calcReciclagem(){if($('#otipo')?.value==='Reciclagem'&&$('#oin').value){let d=new Date($('#oin').value+'T12:00:00');d.setDate(d.getDate()+4);$('#ofim').value=d.toISOString().slice(0,10)}}
+async function addOccurrence(){let tipo=$('#otipo').value,inicio=$('#oin').value,fim=$('#ofim').value;if(!inicio)return alert('Informe a data inicial.');if(tipo!=='Reciclagem'&&!fim)return alert('Informe a data final.');let j=await api('/occurrences',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({employee_id:Number($('#oemp').value),tipo,inicio,fim,observacao:$('#oobs').value})});alert('Registro salvo. Término: '+j.fim);render()}
+async function editOccurrence(id){let x=(await api('/occurrences')).find(v=>v.id===id);if(!x)return;let tipo=prompt('Tipo (Atestado, Afastamento ou Reciclagem):',x.tipo);if(tipo===null)return;let inicio=prompt('Data inicial AAAA-MM-DD:',x.inicio);if(inicio===null)return;let fim=x.fim;if(tipo!=='Reciclagem'){fim=prompt('Data final AAAA-MM-DD:',x.fim);if(fim===null)return}let observacao=prompt('Observações:',x.observacao||'');if(observacao===null)return;await api('/occurrences/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({employee_id:x.employee_id,tipo,inicio,fim,observacao})});render()}
+async function deleteOccurrence(id){if(confirm('Excluir este registro?')){await api('/occurrences/'+id,{method:'DELETE'});render()}}
+async function addSwap(){let payload={employee_id:Number($('#semp').value),solicitante_folga:$('#ssf').value,solicitante_trabalho:$('#sst').value,acordo_folga:$('#saf').value,acordo_trabalho:$('#sat').value,nome_acordo:$('#sacordo').value.trim(),observacao:$('#sobs').value};if(!payload.employee_id)return alert('Selecione o nome do solicitante.');if(!payload.nome_acordo)return alert('Selecione o nome da pessoa que está de acordo.');if(Object.values(payload).slice(1,5).some(v=>!v))return alert('Preencha as quatro datas: solicitante e De Acordo.');await api('/shift-swaps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});render()}
+async function editSwap(id){let x=(await api('/shift-swaps')).find(v=>v.id===id);if(!x)return;let employee_id=prompt('ID do funcionário:',x.employee_id);if(employee_id===null)return;let solicitante_folga=prompt('Solicitante — dia que folgará (AAAA-MM-DD):',x.solicitante_folga);if(solicitante_folga===null)return;let solicitante_trabalho=prompt('Solicitante — dia que trabalhará (AAAA-MM-DD):',x.solicitante_trabalho);if(solicitante_trabalho===null)return;let nome_acordo=prompt('Nome da pessoa que está de acordo:',x.nome_acordo||'');if(nome_acordo===null)return;let acordo_folga=prompt('De Acordo — dia que folgará (AAAA-MM-DD):',x.acordo_folga);if(acordo_folga===null)return;let acordo_trabalho=prompt('De Acordo — dia que trabalhará (AAAA-MM-DD):',x.acordo_trabalho);if(acordo_trabalho===null)return;let observacao=prompt('Observações:',x.observacao||'');if(observacao===null)return;await api('/shift-swaps/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({employee_id:Number(employee_id),solicitante_folga,solicitante_trabalho,acordo_folga,acordo_trabalho,nome_acordo,observacao})});render()}
+async function deleteSwap(id){if(confirm('Excluir esta troca de folga?')){await api('/shift-swaps/'+id,{method:'DELETE'});render()}}
+async function addHoliday(){await api('/holidays',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome:$('#hnome').value,data:$('#hdata').value})});render()}
+async function delHoliday(id){await api('/holidays/'+id,{method:'DELETE'});render()}
+async function importFile(){if(!navigator.onLine){alert('A importação da planilha exige conexão com o computador servidor. Os demais cadastros continuam disponíveis offline.');return}let f=$('#workbook').files[0];if(!f){alert('Selecione a planilha.');return}let fd=new FormData();fd.append('file',f);let r=await fetch('/api/import-workbook',{method:'POST',body:fd});let j=await r.json();$('#importmsg').innerHTML=r.ok?`<div class="msg ok">Importação concluída: ${Object.entries(j.importados).map(([k,v])=>`${esc(k)}: ${v}`).join(' • ')}<br>${esc(j.aviso)}</div>`:`<div class="msg">${esc(j.detail||'Erro na importação')}</div>`;await load()}
+async function checkServer(){let h=await api('/health');msg(`Servidor ativo • ${h.postos} postos • ${h.funcionarios} funcionários • ${h.server_time}`)}async function showLanInfo(){try{let n=await api('/network');$('#laninfo').textContent=n.ips.length?'Celulares na mesma rede: '+n.ips.map(ip=>'http://'+ip+':'+n.port).join('  |  '):'Não foi possível detectar o IP da rede.'}catch(e){$('#laninfo').textContent='IP da rede indisponível.'}}function backup(){location.href='/api/backup'}
+render();showLanInfo();setTimeout(()=>{if(navigator.onLine)syncOffline().catch(()=>{})},2000);setInterval(async()=>{try{if(tab==='schedule'&&!document.hidden&&!window.__offlineSyncRunning&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))await getSchedule();}catch(e){msg('Falha ao atualizar: '+e.message)}},60000);
+</script><script>
+/* Escala BasseHummer 2.0 — sincronização offline serializada e idempotente. */
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const base=()=>{try{if(window.NativeBridge&&NativeBridge.serverUrl)return String(NativeBridge.serverUrl()).replace(/\/$/,'');}catch(e){}return location.origin==='null'?'':location.origin.replace(/\/$/,'');};
+window.serverBase=base;
+function openQueueDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('bassehummer_offline_v1',2);req.onerror=()=>reject(req.error);req.onsuccess=()=>resolve(req.result);});}
+async function updateQueue(item){const db=await openQueueDB();return new Promise((resolve,reject)=>{if(!db.objectStoreNames.contains('queue')){db.close();reject(Error('Fila offline não encontrada'));return;}const tx=db.transaction('queue','readwrite');tx.objectStore('queue').put(item);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};tx.onabort=()=>{db.close();reject(tx.error||Error('Falha ao atualizar fila offline'));};});}
+async function status(){try{const q=await dbAll('queue'),pending=q.filter(x=>x.state!=='conflict').length,conflicts=q.filter(x=>x.state==='conflict').length,last=localStorage.getItem('escala-last-sync'),el=$('#offlinebadge');if(el){el.textContent=(navigator.onLine?'Rede disponível':'Sem conexão')+' • '+pending+' pendente(s) • '+conflicts+' conflito(s)'+(last?' • Última sync: '+new Date(last).toLocaleString():'');el.style.background=pending||conflicts?'#fff1d6':'#e8f7ef';}}catch(e){}}
+window.offlineStatus=status;
+function remapValue(value,map){if(!value||typeof value!=='object')return value;const out=Array.isArray(value)?value.map(v=>remapValue(v,map)):{...value};for(const k of ['post_id','employee_id','id'])if(out[k]!=null&&map[String(out[k])]!=null)out[k]=map[String(out[k])];return out;}
+function normalized(o,collection){const derived=['_offline','_local','id','total_funcionarios','nome_funcionario'];if(['vacations','occurrences','shift-swaps'].includes(collection))derived.push('posto','nome','re');if(collection==='employees')derived.push('posto','setor');const x={};Object.keys(o||{}).filter(k=>!derived.includes(k)).sort().forEach(k=>x[k]=o[k]);return x;}
+function sameFields(a,b,collection){if(!a||!b)return false;const x=normalized(a,collection),y=normalized(b,collection),keys=new Set([...Object.keys(x),...Object.keys(y)]);return [...keys].every(k=>JSON.stringify(x[k]??'')===JSON.stringify(y[k]??''));}
+async function fetchJson(url,options={}){if(typeof AbortController==='undefined')return fetch(url,options);const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{return await fetch(url,{...options,signal:controller.signal});}finally{clearTimeout(timer);}}
+async function checkConflict(item,url,baseUrl,map){
+ if(!item.baseSnapshot)return false;
+ const snap=remapValue(item.baseSnapshot,map);
+ if(snap.__kind==='schedule'){
+  const r=await fetchJson(baseUrl+'/api/schedule/grid?mes='+encodeURIComponent(snap.data.slice(0,7)));
+  if(!r.ok)throw Error('Não foi possível conferir a escala no servidor.');
+  const g=await r.json(),row=g.rows.find(x=>Number(x.id)===Number(snap.employee_id)),idx=g.dias.indexOf(snap.data),cell=row&&idx>=0?row.cells[idx]:null;
+  const current={status:cell?.status||'',observacao:cell?.observacao||''};
+  return current.status!==(snap.status||'')||current.observacao!==(snap.observacao||'');
+ }
+ const m=url.match(/^\/(posts|employees|vacations|holidays|occurrences|shift-swaps)\/(-?\d+)(?:$|\?)/);
+ if(!m||!['PUT','DELETE'].includes(item.method))return false;
+ const r=await fetchJson(baseUrl+'/api/'+m[1]);if(!r.ok)throw Error('Não foi possível conferir o cadastro antes de sincronizar.');
+ const rows=await r.json(),current=rows.find(x=>String(x.id)===String(m[2]));
+ if(!current)return item.method==='DELETE'?false:true;
+ return !sameFields(current,snap,m[1]);
+}
+async function syncNow(){
+ const all=(await dbAll('queue')).sort((a,b)=>a.qid-b.qid);
+ if(!all.length){await status();return;}
+ const baseUrl=base();
+ if(!baseUrl){msg('Endereço do computador indisponível. Configure o IP para sincronizar.');await status();return;}
+ if(!navigator.onLine){msg('Sem conexão. As alterações continuam salvas neste celular.');await status();return;}
+ try{const health=await fetchJson(baseUrl+'/api/health');if(!health.ok)throw Error('servidor indisponível');}
+ catch(e){msg('Computador indisponível. Os dados locais foram preservados.');await status();return;}
+ let map=await dbGet('idmap','map')||JSON.parse(localStorage.getItem('escala-id-map')||'{}');
+ for(const item of all){
+  if(item.state==='conflict'){msg('Sincronização pausada: há conflito que precisa ser conferido. Os dados locais foram preservados.');await status();return;}
+  try{
+   let url=item.url.replace(/\/(\-?\d+)(?=\/|\?|$)/g,(m,n)=>'/'+(map[String(n)]||n));
+   const body=remapValue(item.body||{},map);
+   if(!item.force&&await checkConflict(item,url,baseUrl,map)){
+    await updateQueue({...item,state:'conflict',conflictAt:new Date().toISOString(),conflict:'O registro foi alterado no computador desde a última sincronização.'});
+    msg('Conflito detectado. A alteração local foi preservada e não foi enviada.');await status();return;
+   }
+   const r=await fetchJson(baseUrl+'/api'+url,{method:item.method,headers:{'Content-Type':'application/json'},body:item.method==='DELETE'?undefined:JSON.stringify(body)});
+   if(!r.ok){
+    if(item.method==='DELETE'&&r.status===404){await dbDelete('queue',item.qid);continue;}
+    const detail=await r.json().catch(()=>({}));
+    if(r.status===409||r.status===412){await updateQueue({...item,state:'conflict',conflict:detail.detail||'Conflito informado pelo servidor.'});msg('Conflito detectado. Os dados locais foram preservados.');await status();return;}
+    throw Error(detail.detail||('Falha HTTP '+r.status));
+   }
+   const result=await r.json().catch(()=>({}));
+   if(item.tempId&&result.id){map[String(item.tempId)]=result.id;await dbPut('idmap','map',map);localStorage.setItem('escala-id-map',JSON.stringify(map));}
+   await dbDelete('queue',item.qid);
+  }catch(e){msg('Sincronização pausada: '+(e.name==='AbortError'?'tempo de resposta do computador esgotado':e.message)+'. As operações restantes continuam salvas.');await status();return;}
+ }
+ const remaining=await dbAll('queue');
+ localStorage.setItem('escala-last-sync',new Date().toISOString());
+ await status();
+ if(remaining.some(x=>x.state==='conflict')){msg('Sincronização parcial. Há conflitos; nenhuma alteração local foi apagada.');return;}
+ window.__offlineRefreshPending=true;
+ msg('Sincronização concluída. Os dados foram enviados ao computador; mantive esta tela aberta para não interromper seu uso. Abra novamente a aba ou toque em Atualizar para recarregar os dados.');
+}
+let syncPromise=null;
+window.syncOffline=function(){if(syncPromise)return syncPromise;window.__offlineSyncRunning=true;syncPromise=syncNow().finally(()=>{window.__offlineSyncRunning=false;syncPromise=null;});return syncPromise;};
+window.addEventListener('online',()=>setTimeout(()=>window.syncOffline().catch(()=>{}),1200));
+window.addEventListener('offline',status);
+setInterval(()=>{if(navigator.onLine)window.syncOffline().catch(()=>{});else status();},30000);
+document.addEventListener('DOMContentLoaded',status);
+window.resolveOfflineConflicts=async function(){
+ const conflicts=(await dbAll('queue')).filter(x=>x.state==='conflict');
+ if(!conflicts.length){alert('Não há conflitos pendentes.');return;}
+ const choice=prompt('Há '+conflicts.length+' conflito(s).\nDigite ENVIAR para substituir os dados do computador pelos dados locais, ou DESCARTAR para cancelar as alterações locais.\nNenhuma opção será aplicada sem sua confirmação.');
+ if(choice===null)return;
+ if(choice.trim().toUpperCase()==='ENVIAR'){
+  for(const item of conflicts)await updateQueue({...item,state:'pending',force:true});
+  await window.syncOffline();
+ }else if(choice.trim().toUpperCase()==='DESCARTAR'){
+  for(const item of conflicts)await dbDelete('queue',item.qid);
+  await status();try{await render();}catch(e){}
+  msg('Conflitos descartados. Dados atualizados a partir do computador.');
+ }else alert('Digite exatamente ENVIAR ou DESCARTAR.');
+};
+setTimeout(()=>{const badge=$('#offlinebadge');if(badge){badge.style.cursor='pointer';badge.title='Toque para resolver conflitos pendentes';badge.addEventListener('click',()=>window.resolveOfflineConflicts().catch(e=>alert(e.message)));}},500);
+setTimeout(status,300);
+})();
+</script></body></html>

@@ -1,0 +1,27 @@
+ESCALA BASSEHUMMER - ATUALIZACAO 1.9.3
+
+ALTERACOES
+- Novo icone adaptativo com calendario, profissional de seguranca e relogio.
+- O aplicativo tenta localizar automaticamente o servidor na rede local por UDP.
+- Mantido o cadastro manual do endereco do servidor como alternativa.
+- Adicionada regra do Firewall do Windows para descoberta UDP na porta 8766.
+- Servidor web continua na porta TCP 8765.
+
+COMO USAR
+1. Extraia a pasta server no computador e inicie INICIAR_SERVIDOR.bat.
+2. Mantenha o computador e o celular na mesma rede local.
+3. No aplicativo, use Localizar PC. A descoberta automatica procura o servidor.
+4. Se a descoberta nao funcionar, use Configurar IP e informe http://IP-DO-PC:8765.
+
+REQUISITOS DE REDE
+- TCP 8765: acesso ao painel e API.
+- UDP 8766: descoberta automatica do servidor.
+- O perfil de rede do Windows deve ser Privado para que as regras de firewall sejam aplicadas.
+
+VALIDACAO REALIZADA NESTA ALTERACAO
+- Python app.py: compilacao sintatica aprovada.
+- Arquivos XML Android: parse aprovado.
+- JavaScript da pagina: verificacao sintatica aprovada.
+- Teste local do protocolo UDP: resposta ESCALA_BASSEHUMMER_SERVER:8765 recebida.
+- Nao foi gerado APK nesta sessao, pois o ambiente nao possui Gradle/Android SDK configurados.
+- Ainda e necessario compilar o APK e testar a descoberta em uma rede Wi-Fi real/aparelho Android.

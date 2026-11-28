@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'br.com.escalaprofissional.offline'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'br.com.escalaprofissional.offline'
+        minSdk 33
+        targetSdk 35
+        versionCode 14
+        versionName '2.0.4'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

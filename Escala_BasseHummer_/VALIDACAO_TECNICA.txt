@@ -1,0 +1,61 @@
+ESCALA PROFISSIONAL OFFLINE — VALIDAÇÃO TÉCNICA v1.6
+
+Verificações executadas neste ambiente em 15/11/2026:
+- Sintaxe Python do servidor (py_compile).
+- Inicialização FastAPI e resposta HTTP 200 de /api/health.
+- Importação da planilha original .xlsm em banco SQLite temporário.
+- Totais importados: 33 postos, 124 funcionários, 1.658 marcações e 16 feriados.
+- Consulta do painel e da grade mensal: 124 funcionários retornados.
+- Criação e edição de uma marcação manual existente.
+- Reimportação da planilha sem duplicar cadastros e sem sobrescrever a marcação manual.
+- Criação e edição de férias.
+- Geração de backup SQLite: HTTP 200, 208.896 bytes no teste.
+- Endpoint de descoberta de rede: HTTP 200.
+- AndroidManifest.xml validado como XML.
+- Android configurado para minSdk 33 (Android 13 ou superior), compileSdk/targetSdk 35, Java 17, versionCode 6 e versionName 1.6.
+- Workflow atualizado para instalar explicitamente Java 17, Android SDK 35 e Build Tools 35.0.0, validar arquivos e executar Gradle 8.9.
+
+REIMPORTAÇÃO
+- Marcação de origem da planilha pode ser atualizada na reimportação.
+- Marcação alterada manualmente no painel é preservada.
+- A validação repetiu a importação e confirmou que a edição manual permaneceu gravada.
+
+LIMITAÇÕES AINDA PENDENTES
+- A compilação APK não foi executada neste ambiente: não há Android SDK nem Gradle instalados localmente.
+- O workflow GitHub foi preparado, mas ainda precisa ser executado em um repositório novo e separado.
+- Ainda falta instalar o APK em aparelho físico e testar conexão Wi-Fi com o PC Windows, incluindo firewall.
+- Portanto, este ZIP contém o projeto-fonte, não um APK pronto para instalar.
+
+OBSERVAÇÃO SOBRE A PLANILHA
+- openpyxl informa limitações ao ler algumas extensões de formatação condicional e DrawingML da planilha. A importação usa os valores das células; o arquivo original não é modificado.
+
+
+ATUALIZAÇÃO 2.0.3 (código atualizado; ainda requer validação em aparelho físico)
+- Android solicita e vincula o processo à rede Wi-Fi, sem fallback intencional para dados móveis.
+- Interface Android abre a partir dos assets locais do APK e consulta o endereço salvo por NativeBridge.
+- Servidor habilita CORS para requisições da interface local empacotada.
+- A compilação do APK não foi executada neste ambiente. Validar em Android 13+: Wi-Fi com dados móveis ligados, modo avião com Wi-Fi reativado, cache offline, fila de alterações e sincronização.
+
+
+REVISÃO 2.0.3 — 20/11/2026
+- Corrigida a solicitação de rede Android: removida a exigência implícita de que o Wi-Fi não tenha capacidade INTERNET. Assim, redes Wi-Fi com internet e redes Wi-Fi somente locais podem ser selecionadas.
+- Confirmado que o MainActivity vincula o processo à rede Wi-Fi selecionada e que a descoberta LAN usa socket vinculado à mesma rede.
+- Confirmado que a interface é carregada de file:///android_asset/index.html e que o NativeBridge fornece o endereço salvo do servidor.
+- Removido do pacote-fonte o APK legado 2.0.0, para evitar instalação acidental de uma versão anterior.
+- XML do manifesto, sintaxe Python e verificações estáticas do projeto executadas após a alteração.
+- A compilação Android e o teste físico ainda dependem de Android SDK/Gradle e de um aparelho na mesma rede Wi-Fi do PC; não declarar APK pronto antes dessas etapas.
+
+
+REVISÃO 2.0.4 — 20/11/2026
+- Conferido o ícone oficial enviado pelo usuário: profissional de segurança, calendário, relógio e escudo verde mantidos na arte. Conferidas as versões adaptativa, redonda e por densidade.
+- Conferidos os recursos mipmap e drawable-nodpi; ícone exibido corretamente no recurso xxxhdpi (192 x 192 px) e arte foreground em alta resolução (1080 x 1080 px).
+- JavaScript: node --check aprovado para offline-runtime.js, offline-store.js e os dois scripts inline de index.html.
+- Servidor: python -m py_compile aprovado. Manifesto Android: XML válido.
+- O workflow agora publica artefato com nome EscalaBasseHummer-v2.0.4-debug, retém por 30 dias e valida também os scripts JavaScript antes da compilação.
+- Ambiente desta revisão não possui Android SDK, sdkmanager, aapt nem Gradle instalados. A compilação APK e teste físico continuam pendentes; este pacote permanece projeto-fonte, não APK instalável.
+
+
+AJUSTE ADICIONAL — INSETS NATIVOS ANDROID 15
+- MainActivity agora aplica WindowInsets.Type.systemBars() ao contêiner raiz nativo.
+- Objetivo: impedir que a barra superior, a navegação e os controles da interface fiquem sob as barras do sistema em aparelhos com edge-to-edge.
+- A alteração foi revisada no código-fonte; requer compilação Android e teste visual em aparelho para confirmação.
