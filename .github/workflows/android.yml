@@ -1,26 +1,72 @@
-name: Android CI
+name: Build Android APK — Escala BasseHummer 2.1.0
 
 on:
   push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
-
     steps:
-    - uses: actions/checkout@v4
-    - name: set up JDK 11
-      uses: actions/setup-java@v4
-      with:
-        java-version: '11'
-        distribution: 'temurin'
-        cache: gradle
+      - name: Baixar código
+        uses: actions/checkout@v5
 
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
-    - name: Build with Gradle
-      run: ./gradlew build
+      - name: Configurar Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Android SDK 35 (já instalado no runner)
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM="$(command -v sdkmanager || true)"
+          if [ -z "$SDKM" ]; then SDKM="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -n 1)"; fi
+          echo "sdkmanager: $SDKM"
+          yes | "$SDKM" --licenses >/dev/null || true
+          "$SDKM" "platforms;android-35" "build-tools;35.0.0" "build-tools;34.0.0"
+
+      - name: Configurar Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Verificar JavaScript embarcado
+        run: |
+          node --check android/app/src/main/assets/offline-runtime.js
+          node --check android/app/src/main/assets/offline-store.js
+          python3 - <<'PYCODE'
+          import re, pathlib, subprocess, tempfile
+          html = pathlib.Path('android/app/src/main/assets/index.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S | re.I)
+          for index, script in enumerate(scripts):
+              path = pathlib.Path(tempfile.gettempdir()) / f'bassehummer-inline-{index}.js'
+              path.write_text(script, encoding='utf-8')
+              subprocess.run(['node', '--check', str(path)], check=True)
+          print(f'{len(scripts)} scripts inline validados')
+          PYCODE
+
+      - name: Verificar sintaxe do servidor
+        run: |
+          python3 -m py_compile server/app.py
+          python3 - <<'PYCODE'
+          import xml.etree.ElementTree as ET
+          ET.parse('android/app/src/main/AndroidManifest.xml')
+          print('Manifesto Android: XML válido')
+          PYCODE
+
+      - name: Compilar APK debug
+        working-directory: android
+        run: gradle --no-daemon assembleDebug
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EscalaBasseHummer-v2.1.0-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
